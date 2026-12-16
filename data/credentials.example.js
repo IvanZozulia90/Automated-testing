@@ -1,0 +1,4 @@
+export const appPackage = "<пакет додатка>";
+export const badge = "<штрихкод бейджа>";
+export const pin = "<PIN>";
+export const filial = "<назва філії>";
