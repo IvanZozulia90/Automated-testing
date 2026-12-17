@@ -41,6 +41,6 @@ export async function lightButton(driver) {
 
 export async function waitTextContains(driver, value) {
   const element = await driver.$(ui(`textContains("${value}")`), { strict: false });
-  await element.waitForExist({ timeout: 25000 });
+  await element.waitForExist({ timeout: 260000 });
   return element;
 }

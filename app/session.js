@@ -30,9 +30,11 @@ export async function openApp() {
   });
   driver.on("request.performance", (event) => {
     const req = event.request ?? {};
+    const url = lastCommand.endpoint || "";
+    if (url.includes("/appium/")) return;
     requests.push({
       method: req.method || lastCommand.method || "",
-      url: lastCommand.endpoint || "",
+      url,
       body: req.body ?? lastCommand.body,
       durationMs: Math.round(event.durationMillisecond || 0),
     });

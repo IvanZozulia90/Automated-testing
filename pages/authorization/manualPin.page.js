@@ -22,7 +22,7 @@ export function manualPin (driver) {
         },
 
         async enterBack() {
-            await driver.hideKeyboard();
+            await driver.pause(5000);
             await (await elements.backButton(driver)).click();
         },
 
@@ -31,7 +31,7 @@ export function manualPin (driver) {
             await elements.waitText (driver, "Введіть PIN");
             await elements.waitText (driver, "Введіть пін-код для подальшої авторизації");
             await elements.waitText(driver, "*");
-            await elements.waitTextContains(driver, "Невірний PIN-код");
+            await elements.waitTextContains(driver, "Невірний PIN-код.");
         }
 
     }

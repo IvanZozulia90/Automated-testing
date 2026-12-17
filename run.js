@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { cases } from "./tests/cases.js";
 import { drainRequests } from "./app/session.js";
 import { drainSteps } from "./helpers/steps.js";
+import { markHttpLog, takeHttpLog } from "./helpers/httpLog.js";
 
 
 const names = process.argv.slice(2);
@@ -32,6 +33,7 @@ for (const name of selected) {
     }
 
     const started = Date.now();
+    const httpSince = markHttpLog();
 
     try {
         const result = await testCase.run(driver);
@@ -42,6 +44,7 @@ for (const name of selected) {
             status: "Passed",
             durationMs: Date.now() - started,
             requests: takenRequests(testCase.title),
+            http: takeHttpLog(httpSince),
             steps: drainSteps(),
         });
         console.log(`Passed ${testCase.title}`)
@@ -59,6 +62,7 @@ for (const name of selected) {
                 body: error.opts.body,
             } : undefined,
             requests: takenRequests(testCase.title),
+            http: takeHttpLog(httpSince),
             steps: drainSteps(),
         })
         console.log(`Failed ${testCase.title}`);
@@ -157,6 +161,7 @@ function caseBlock(row) {
       <span class="skip">${formatMs(row.durationMs)}</span>
     </summary>
     ${stepsBlock(row)}
+    ${httpBlock(row.http)}
     ${row.error && !row.steps?.some((step) => step.status === "Failed") ? `<p class="error">${esc(row.error)}</p>` : ""}
     ${requestBlock(row.request)}
   </details>`;
@@ -169,6 +174,26 @@ function stepsBlock(row) {
     <span>${esc(step.name)}</span>
     ${step.status === "Failed" ? `<p class="error">Крок: ${esc(step.name)}<br>Функція: ${esc(step.fn || "невідома")}</p>` : ""}
   </li>`).join("")}</ol>`;
+}
+
+function httpBlock(items) {
+  if (!items?.length) return "";
+  return items.map((item) => {
+    const failed = item.status == null || item.status === "FAILED" || item.status >= 400;
+    return `<details>
+      <summary>${esc(item.method)} ${esc(item.url)} <span class="${failed ? "bad" : "ok"}">${esc(item.status ?? "")}</span> <span class="skip">${item.durationMs == null ? "" : formatMs(item.durationMs)}</span></summary>
+      ${item.body ? `<pre>${esc(item.body)}</pre>` : ""}
+      ${item.response ? `<pre>${esc(prettyJson(item.response))}</pre>` : ""}
+    </details>`;
+  }).join("");
+}
+
+function prettyJson(value) {
+  try {
+    return JSON.stringify(JSON.parse(value), null, 2);
+  } catch {
+    return value;
+  }
 }
 
 function requestBlock(request) {
