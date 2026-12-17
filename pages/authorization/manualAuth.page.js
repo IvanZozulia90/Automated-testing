@@ -41,6 +41,14 @@ export function manualBarcode (driver){
             await elements.editText (driver, "0000000111011");
             await elements.waitText (driver, "Невірний штрихкод. Перевірте та спробуйте знову");
 
+        },
+
+        async screenWithBarcode (){
+            await elements.waitText (driver, "Сканер");
+            await elements.waitText (driver, "Введіть штрихкод бейджу");
+            await elements.waitText (driver, "Переконайтесь, що дані введені вірно");
+            await elements.editText (driver, "0000000111010");
+            await elements.backButton (driver);
         }
     }
 }
